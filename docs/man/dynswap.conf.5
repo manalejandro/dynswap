@@ -1,0 +1,213 @@
+.\" SPDX-License-Identifier: MIT
+.TH DYNSWAP.CONF 5 "2026-12-21" "dynswap 0.1.0" "File Formats"
+.SH NAME
+dynswap.conf \- configuration for the dynswap swap manager
+.SH DESCRIPTION
+The file is a sequence of
+.I key = value
+lines. Blank lines and lines beginning with
+.B #
+are ignored. A
+.B #
+after whitespace starts an inline comment. Unknown keys and invalid values are
+rejected with a line number.
+.PP
+Sizes accept
+.BR B ,
+.BR K ,
+.BR KB ,
+.BR KiB ,
+.BR M ,
+.BR MB ,
+.BR MiB ,
+.BR G ,
+.BR GB ,
+.BR GiB ,
+.BR T ,
+.BR TB
+and
+.BR TiB .
+They are binary. Durations accept
+.BR ms ,
+.BR s ,
+.BR m ,
+.BR h
+and
+.BR d ;
+a bare number means seconds. Booleans accept
+.BR yes/no ,
+.BR true/false ,
+.BR on/off
+and
+.BR 1/0 .
+.SH PATHS
+.TP
+.B swap_dir
+Default
+.IR /var/lib/dynswap/swap .
+Root-only directory for managed files.
+.TP
+.B run_dir
+Default
+.IR /run/dynswap .
+Runtime files.
+.TP
+.B metrics_path
+Default
+.IR /run/dynswap/metrics.prom .
+Prometheus textfile output.
+.SH SAMPLING
+.TP
+.B interval
+Default 5s. Sampling period, 1s to 1h.
+.TP
+.B log_level
+Default
+.BR info .
+One of
+.BR error ,
+.BR warn ,
+.BR info ,
+.B debug
+or
+.BR trace .
+.SH SIZING
+.TP
+.B min_swap
+Default 0. Baseline managed swap kept active when idle.
+.TP
+.B max_swap
+Default
+.BR auto .
+Absolute managed-swap ceiling, or
+.B auto
+for
+.B max_swap_ratio
+times MemTotal.
+.TP
+.B max_swap_ratio
+Default 1.0. Ceiling multiplier when
+.B max_swap
+is auto.
+.TP
+.B min_file
+Default 256M. Smallest file and first growth step; at least 4 MiB.
+.TP
+.B max_file
+Default 4G. Largest single file.
+.TP
+.B max_files
+Default 8. Maximum active managed files, 1 to 32.
+.TP
+.B priority
+Default 100. Swap priority, 0 to 32767.
+.TP
+.B discard
+Default
+.BR none .
+One of
+.BR none ,
+.B once
+or
+.BR pages .
+.TP
+.B allocation
+Default
+.BR auto .
+One of
+.BR auto ,
+.B fallocate
+or
+.BR zero .
+.SH POLICY
+.TP
+.B grow_threshold
+Default 0.30. Desire needed to grow.
+.TP
+.B shrink_threshold
+Default 0.08. Desire below which draining is allowed.
+.TP
+.B low_watermark
+Default 0.15. Low MemAvailable fraction.
+.TP
+.B psi_some_high
+Default 20.0. Some-pressure percentage where PSI starts to count.
+.TP
+.B psi_full_high
+Default 5.0. Full-pressure percentage that adds urgency.
+.TP
+.B psi_full_critical
+Default 15.0. Full-pressure percentage for emergency mode.
+.TP
+.B pswpout_high
+Default 16.0. Heavy swap-out rate in MiB/s.
+.TP
+.B io_caution
+Default 25.0. I/O full-pressure percentage that damps growth.
+.TP
+.B grow_cooldown
+Default 15s. Minimum gap between adds.
+.TP
+.B shrink_cooldown
+Default 60s. Minimum gap between removes.
+.TP
+.B settle_time
+Default 120s. Quiet period after an add before shrinking.
+.TP
+.B lookahead
+Default 45s. Trend prediction horizon.
+.TP
+.B ewma_alpha
+Default 0.30. Trend smoothing, 0.01 to 1.0.
+.TP
+.B growth_factor
+Default 2.0. Growth step multiplier.
+.SH DISK RESERVE
+.TP
+.B disk_reserve
+Default 1G. Absolute free-space floor.
+.TP
+.B disk_reserve_percent
+Default 5.0. Percentage of the filesystem to keep free.
+.SH WARM POOL
+.TP
+.B warm_pool
+Default yes. Preallocate and format spare files.
+.TP
+.B spare_pool
+Default 1G. Total bytes of warm spares.
+.TP
+.B spare_files
+Default 1. Maximum number of warm spares.
+.TP
+.B spare_ttl
+Default 0. Expire spares after this age; 0 means never.
+.SH SAFETY AND REPORTING
+.TP
+.B max_swapoff_used_ratio
+Default 0.50. Refuse to drain a file whose used pages exceed this fraction of
+MemAvailable.
+.TP
+.B metrics
+Default yes. Write Prometheus metrics.
+.TP
+.B notify
+Default yes. Send readiness and status to the systemd notify socket.
+.TP
+.B dry_run
+Default no. Never modify swap state.
+.SH EXAMPLE
+.nf
+swap_dir = /var/lib/dynswap/swap
+max_swap = auto
+max_swap_ratio = 1.5
+max_file = 4G
+warm_pool = yes
+spare_pool = 1G
+grow_threshold = 0.30
+shrink_threshold = 0.08
+.fi
+.SH SEE ALSO
+.BR dynswap (8)
+.SH LICENSE
+MIT.

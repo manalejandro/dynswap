@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    install -d -m 0700 /var/lib/dynswap
+    install -d -m 0700 /var/lib/dynswap/swap
+fi
+
+#DEBHELPER#
+
+exit 0

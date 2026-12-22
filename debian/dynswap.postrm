@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = purge ]; then
+    # Remove only empty directories.  Active or spare swap files are valuable
+    # state and are intentionally left behind unless the administrator runs
+    # "dynswap cleanup" first.
+    rmdir /var/lib/dynswap/swap 2>/dev/null || true
+    rmdir /var/lib/dynswap 2>/dev/null || true
+    rmdir /etc/dynswap 2>/dev/null || true
+fi
+
+#DEBHELPER#
+
+exit 0

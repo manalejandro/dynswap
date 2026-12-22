@@ -1,0 +1,154 @@
+.\" SPDX-License-Identifier: MIT
+.TH DYNSWAP 8 "2026-12-21" "dynswap 0.1.0" "System Administration"
+.SH NAME
+dynswap \- pressure-adaptive swap manager for Linux
+.SH SYNOPSIS
+.B dynswap
+.RI [ options ]
+.I command
+.SH DESCRIPTION
+.B dynswap
+monitors memory pressure and grows or shrinks a pool of managed swap files.
+It uses Pressure Stall Information (PSI) when available, together with
+.BR MemAvailable ,
+swap fill, swap-out rate and major faults, to decide when swap is needed.
+.PP
+The daemon preallocates a small warm pool of formatted swap files while the
+system is calm, activates one when pressure rises, and releases the least-used
+file after a quiet period. It never touches swap areas it does not own.
+.PP
+The daemon must run as root because
+.BR swapon (2)
+and
+.BR swapoff (2)
+require
+.BR CAP_SYS_ADMIN .
+.SH COMMANDS
+.TP
+.B run
+Run the daemon in the foreground. This is the command used by the systemd unit.
+.TP
+.B status
+Show memory, pressure, swap and policy state.
+.TP
+.B plan
+Evaluate the policy once and print the next action without changing anything.
+.TP
+.B files
+List managed swap files.
+.TP
+.B check
+Check configuration, permissions, PSI, filesystem support, hibernation and
+zram/zswap.
+.TP
+.B cleanup
+Swap off and delete every managed file. Refuses when the daemon is running or
+when an active file holds too many pages, unless
+.B \-\-force
+is given.
+.TP
+.B reload
+Send
+.B SIGHUP
+to a running daemon so it reloads its configuration.
+.TP
+.B version
+Print the version.
+.SH OPTIONS
+.TP
+.BR \-c ", " \-\-config " " \fIPATH\fR
+Use an alternate configuration file. The default is
+.IR /etc/dynswap/dynswap.conf .
+.TP
+.BR \-n ", " \-\-dry-run
+Do not create, activate, deactivate or delete swap. Useful with
+.B run
+and
+.BR plan .
+.TP
+.BR \-f ", " \-\-force
+Force
+.B cleanup
+even when pages are still in use.
+.TP
+.BR \-j ", " \-\-json
+Emit JSON for
+.BR status ,
+.B plan
+and
+.BR files .
+.TP
+.BR \-v ", " \-\-verbose
+Verbose logging; also lists files in
+.BR status .
+.TP
+.BR \-q ", " \-\-quiet
+Only log errors.
+.TP
+.BR \-\-log-level " " \fILEVEL\fR
+One of
+.BR error ,
+.BR warn ,
+.BR info ,
+.B debug
+or
+.BR trace .
+.TP
+.BR \-h ", " \-\-help
+Show help.
+.TP
+.BR \-V ", " \-\-version
+Show the version.
+.SH FILES
+.TP
+.I /etc/dynswap/dynswap.conf
+Main configuration file. A missing file is not an error; built-in defaults are
+used.
+.TP
+.I /var/lib/dynswap/swap
+Root-only directory containing managed swap files.
+.TP
+.I /run/dynswap/dynswap.pid
+Daemon pid.
+.TP
+.I /run/dynswap/dynswap.lock
+Single-instance lock.
+.TP
+.I /run/dynswap/metrics.prom
+Prometheus textfile metrics.
+.TP
+.I /proc/swaps
+Kernel list of active swap areas; used to adopt existing files.
+.SH SIGNALS
+.TP
+.B SIGTERM
+Stop the daemon. Active swap files are left in place and adopted on the next
+start.
+.TP
+.B SIGHUP
+Reload policy and logging settings. Paths and
+.B dry_run
+cannot change at runtime.
+.TP
+.B SIGUSR1
+Log the current policy state.
+.SH EXIT STATUS
+0 on success, 1 on error, 2 on usage errors.
+.SH EXAMPLES
+.nf
+sudo dynswap run
+dynswap status --verbose
+dynswap plan --json
+sudo dynswap check
+sudo dynswap cleanup
+.fi
+.SH SEE ALSO
+.BR dynswap.conf (5),
+.BR swapon (8),
+.BR swapoff (8),
+.BR mkswap (8),
+.BR proc (5)
+.SH BUGS
+Report bugs at https://github.com/manalejandro/dynswap/issues.
+.SH LICENSE
+MIT.

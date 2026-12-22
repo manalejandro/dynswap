@@ -1,0 +1,33 @@
+# Build outputs
+build/
+dist/
+*.o
+*.a
+*.so
+dynswap-*.tar.gz
+*.deb
+*.dsc
+*.changes
+*.buildinfo
+*.upload
+debian/.debhelper/
+debian/dynswap/
+debian/files
+debian/*.substvars
+debian/*.debhelper
+debian/debhelper-build-stamp
+
+# Editor and tooling
+.cache/
+compile_commands.json
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
+
+# Test and runtime artifacts
+*.prom
+core
+core.*
+vgcore.*

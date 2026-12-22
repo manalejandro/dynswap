@@ -1,0 +1,30 @@
+Source: dynswap
+Section: admin
+Priority: optional
+Maintainer: Manuel Alejandro <ale@manalejandro.com>
+Build-Depends: debhelper-compat (= 13),
+               gcc,
+               make,
+               dpkg-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/manalejandro/dynswap
+Vcs-Git: https://github.com/manalejandro/dynswap.git
+Vcs-Browser: https://github.com/manalejandro/dynswap
+
+Package: dynswap
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: pressure-adaptive swap manager
+ dynswap monitors Linux memory pressure and grows or shrinks a pool of
+ managed swap files. It uses Pressure Stall Information (PSI) when
+ available, together with MemAvailable, swap fill, swap-out rate and
+ major faults, to decide when swap is needed.
+ .
+ A warm pool of preallocated, formatted swap files makes growth fast, while
+ a measured drain policy releases swap only when it is safe. The daemon
+ coexists with static swap, zram and zswap and never touches areas it does
+ not own.
+ .
+ The package includes the dynswap daemon, a CLI, a systemd unit, a sample
+ configuration, manual pages and Prometheus metrics support.

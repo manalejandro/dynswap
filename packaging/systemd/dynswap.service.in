@@ -1,0 +1,47 @@
+[Unit]
+Description=Pressure-adaptive swap manager
+Documentation=man:dynswap(8) man:dynswap.conf(5)
+After=local-fs.target
+Before=shutdown.target
+ConditionPathExists=/proc/swaps
+
+[Service]
+Type=notify
+ExecStart=@SBINDIR@/dynswap run --config @SYSCONFDIR@/dynswap/dynswap.conf
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=120s
+KillSignal=SIGTERM
+
+# dynswap needs CAP_SYS_ADMIN for swapon(2)/swapoff(2).  It runs as root but
+# everything else is locked down.
+User=root
+Group=root
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE CAP_CHOWN CAP_FOWNER CAP_LINUX_IMMUTABLE
+AmbientCapabilities=
+OOMScoreAdjust=-900
+Nice=-5
+
+RuntimeDirectory=dynswap
+RuntimeDirectoryMode=0755
+StateDirectory=dynswap
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/dynswap /run/dynswap
+
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

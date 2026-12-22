@@ -1,0 +1,43 @@
+#!/usr/bin/make -f
+# SPDX-License-Identifier: MIT
+
+export DH_VERBOSE = 1
+
+VERSION := $(shell dpkg-parsechangelog -SVersion | sed -E 's/-[^-]+$$//')
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) VERSION=$(VERSION)
+
+override_dh_auto_test:
+	$(MAKE) test VERSION=$(VERSION)
+
+override_dh_auto_install:
+	$(MAKE) install \
+		DESTDIR=$(CURDIR)/debian/tmp \
+		PREFIX=/usr \
+		SYSCONFDIR=/etc \
+		LOCALSTATEDIR=/var \
+		RUNSTATEDIR=/run \
+		MANDIR=/usr/share/man \
+		SYSTEMD_UNIT_DIR=/usr/lib/systemd/system
+	# The Debian unit lives in debian/dynswap.service and is handled by
+	# dh_installsystemd.  /run is a tmpfs and must not be shipped.  The
+	# state directories are created by debian/dynswap.dirs/postinst.
+	rm -f $(CURDIR)/debian/tmp/usr/lib/systemd/system/dynswap.service
+	rm -rf $(CURDIR)/debian/tmp/run
+	rm -rf $(CURDIR)/debian/tmp/var/lib/dynswap
+	rm -f $(CURDIR)/debian/tmp/etc/dynswap/dynswap.conf.example
+
+override_dh_auto_clean:
+	$(MAKE) clean
+
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0700 $(CURDIR)/debian/dynswap/var/lib/dynswap
+	chmod 0700 $(CURDIR)/debian/dynswap/var/lib/dynswap/swap
+
+override_dh_installsystemd:
+	dh_installsystemd --name=dynswap --no-start

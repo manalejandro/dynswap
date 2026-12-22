@@ -1,0 +1,4 @@
+Tests: smoke
+Depends: dynswap
+Restrictions: allow-stderr
+Test-Command: dynswap version

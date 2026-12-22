@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a policy, kernel-compatibility or usability improvement
+title: "[feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard, risky or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the behavior you want. Include config keys or formulas if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Static swap, zram, zswap, a different policy, or doing nothing.
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: Areas
+      options:
+        - label: policy / control loop
+        - label: swap file creation or filesystem support
+        - label: kernel compatibility
+        - label: monitoring / metrics
+        - label: packaging / systemd
+        - label: documentation

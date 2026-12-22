@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [ gcc, clang ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - name: Build
+        run: make -j"$(nproc)" CC=${{ matrix.cc }}
+      - name: Test
+        run: make test CC=${{ matrix.cc }}
+      - name: Static analysis
+        run: make check CC=${{ matrix.cc }}
+      - name: Verify install layout
+        run: |
+          make install DESTDIR="$PWD/pkgroot" PREFIX=/usr
+          test -x pkgroot/usr/sbin/dynswap
+          test -f pkgroot/usr/lib/systemd/system/dynswap.service
+          test -f pkgroot/etc/dynswap/dynswap.conf.example
+          test -f pkgroot/usr/share/man/man8/dynswap.8
+
+  sanitizers:
+    name: sanitizers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test with ASan/UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          make clean
+          make -j"$(nproc)" \
+            CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" \
+            LDFLAGS="-fsanitize=address,undefined" test
+
+  debian:
+    name: Debian package (amd64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build .deb in Debian trixie
+        run: packaging/debian/build-in-docker.sh linux/amd64
+      - name: Inspect package
+        run: |
+          ls -l dist
+          dpkg-deb --info dist/dynswap_*.deb
+          dpkg-deb --contents dist/dynswap_*.deb | head -40
+      - name: Install and run smoke test
+        run: |
+          docker run --rm \
+            -v "$PWD/dist:/dist:ro" \
+            debian:trixie-slim \
+            sh -c 'apt-get update >/dev/null && \
+                   apt-get install -y /dist/dynswap_*.deb >/dev/null && \
+                   dynswap version && dynswap --help >/dev/null'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debian-amd64
+          path: dist/*.deb
+
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Check scripts
+        run: |
+          shellcheck packaging/init.d/dynswap.in \
+                     packaging/debian/build-deb.sh \
+                     packaging/debian/build-in-docker.sh \
+                     packaging/debian/set-version.sh

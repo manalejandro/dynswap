@@ -1,0 +1,41 @@
+dynswap for Debian
+==================
+
+Configuration
+-------------
+The main configuration file is /etc/dynswap/dynswap.conf.  It is a conffile;
+local changes survive package upgrades.  The defaults are safe for most
+systems and use /var/lib/dynswap/swap for managed files.
+
+After installing or changing the configuration:
+
+    sudo dynswap check
+    sudo systemctl restart dynswap
+    dynswap status
+
+The service is installed but not started automatically during package
+installation, because it changes swap state.  Enable it explicitly:
+
+    sudo systemctl enable --now dynswap
+
+Safety
+------
+dynswap runs as root and calls swapon(2)/swapoff(2).  It only manages files
+whose names match dynswap-<serial>-<size>.swap inside the configured
+directory.  Static swap, zram and zswap are counted toward the target and are
+never modified.
+
+Hibernation needs a static resume device.  Keep a static swap partition or
+file configured in /sys/power/resume if you use hibernation; dynswap is not a
+resume-device manager.
+
+Removing the package
+--------------------
+"apt purge dynswap" removes the configuration and the executable, but leaves
+non-empty swap pools in /var/lib/dynswap/swap.  Run
+
+    sudo dynswap cleanup
+
+before removing the package if you want to release those files.
+
+ -- Manuel Alejandro <ale@manalejandro.com>

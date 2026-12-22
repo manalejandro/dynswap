@@ -1,0 +1,15 @@
+.git
+.gitignore
+build
+dist
+dynswap-*.tar.gz
+*.deb
+*.dsc
+*.changes
+*.buildinfo
+*.upload
+debian/.debhelper
+debian/dynswap
+debian/files
+debian/*.substvars
+debian/*.debhelper

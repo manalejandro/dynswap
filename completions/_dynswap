@@ -1,0 +1,35 @@
+#compdef dynswap
+# SPDX-License-Identifier: MIT
+
+_dynswap() {
+    local -a commands
+    commands=(
+        'run:run the daemon in the foreground'
+        'status:show memory, pressure, swap and policy state'
+        'plan:evaluate the policy once'
+        'files:list managed swap files'
+        'check:check environment and configuration'
+        'cleanup:swap off and delete managed files'
+        'reload:ask a running daemon for SIGHUP'
+        'version:print the version'
+        'help:show help'
+    )
+
+    _arguments -s \
+        '(-c --config)'{-c,--config}'[configuration file]:path:_files' \
+        '(-n --dry-run)'{-n,--dry-run}'[do not modify swap]' \
+        '(-f --force)'{-f,--force}'[force cleanup]' \
+        '(-j --json)'{-j,--json}'[JSON output]' \
+        '(-v --verbose)'{-v,--verbose}'[verbose output]' \
+        '(-q --quiet)'{-q,--quiet}'[only log errors]' \
+        '--log-level[log level]:level:(error warn info debug trace)' \
+        '(-h --help)'{-h,--help}'[show help]' \
+        '(-V --version)'{-V,--version}'[show version]' \
+        '1:command:->command'
+
+    case $state in
+        command) _describe 'command' commands ;;
+    esac
+}
+
+_dynswap "$@"

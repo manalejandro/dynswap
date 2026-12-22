@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  source:
+    name: Source tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set Debian version
+        run: packaging/debian/set-version.sh "${GITHUB_REF_NAME}"
+      - name: Build and test
+        run: |
+          make -j"$(nproc)" VERSION="${GITHUB_REF_NAME#v}"
+          make test VERSION="${GITHUB_REF_NAME#v}"
+      - name: Create release tarball
+        run: |
+          # make dist uses git archive, so commit the version bump made above
+          # when the tag and debian/changelog differ.
+          if ! git diff --quiet -- debian/changelog; then
+            git add debian/changelog
+            git -c user.name='dynswap release bot' \
+                -c user.email='release@manalejandro.com' \
+                commit -m "Set Debian version for ${GITHUB_REF_NAME}"
+          fi
+          make dist VERSION="${GITHUB_REF_NAME#v}"
+          sha256sum "dynswap-${GITHUB_REF_NAME#v}.tar.gz" \
+              > "dynswap-${GITHUB_REF_NAME#v}.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: |
+            dynswap-*.tar.gz
+            dynswap-*.tar.gz.sha256
+
+  debs:
+    name: Debian package (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+          - arch: arm64
+            platform: linux/arm64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set Debian version
+        run: packaging/debian/set-version.sh "${GITHUB_REF_NAME}"
+      - name: Set up QEMU
+        if: matrix.arch == 'arm64'
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build .deb in Debian trixie
+        run: packaging/debian/build-in-docker.sh "${{ matrix.platform }}"
+      - name: Inspect package
+        run: |
+          ls -l dist
+          dpkg-deb --info dist/dynswap_*.deb
+          dpkg-deb --contents dist/dynswap_*.deb | head -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.arch }}
+          path: dist/*.deb
+
+  publish:
+    name: Publish release
+    needs: [source, debs]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: false
+      - name: Show release files
+        run: find release -maxdepth 2 -type f -print -exec ls -l {} \;
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/source/*.tar.gz
+            release/source/*.sha256
+            release/deb-amd64/*.deb
+            release/deb-arm64/*.deb

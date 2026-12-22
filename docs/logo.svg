@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200" role="img" aria-labelledby="title desc">
+  <title id="title">dynswap</title>
+  <desc id="desc">Two curved arrows exchanging pages between memory and swap.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#12243d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#35d0ba"/>
+      <stop offset="1" stop-color="#5aa9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="200" rx="24" fill="url(#bg)"/>
+  <g transform="translate(48 44)">
+    <rect x="0" y="0" width="120" height="112" rx="14" fill="none" stroke="#5aa9ff" stroke-width="5"/>
+    <g fill="#5aa9ff">
+      <rect x="18" y="18" width="22" height="22" rx="4"/>
+      <rect x="49" y="18" width="22" height="22" rx="4" opacity=".8"/>
+      <rect x="80" y="18" width="22" height="22" rx="4" opacity=".6"/>
+      <rect x="18" y="49" width="22" height="22" rx="4" opacity=".6"/>
+      <rect x="49" y="49" width="22" height="22" rx="4" opacity=".4"/>
+      <rect x="80" y="49" width="22" height="22" rx="4" opacity=".2"/>
+      <rect x="18" y="80" width="22" height="22" rx="4" opacity=".3"/>
+      <rect x="49" y="80" width="22" height="22" rx="4" opacity=".2"/>
+    </g>
+  </g>
+  <g transform="translate(316 50)" fill="none" stroke="url(#accent)" stroke-width="6" stroke-linecap="round">
+    <path d="M0 20 C60 20, 90 0, 150 0"/>
+    <path d="M150 0 L130 -16 M150 0 L130 16"/>
+    <path d="M150 56 C90 56, 60 76, 0 76"/>
+    <path d="M0 76 L20 60 M0 76 L20 92"/>
+  </g>
+  <g transform="translate(500 44)">
+    <rect x="0" y="0" width="120" height="112" rx="14" fill="none" stroke="#35d0ba" stroke-width="5"/>
+    <g fill="#35d0ba">
+      <rect x="18" y="18" width="22" height="22" rx="4" opacity=".3"/>
+      <rect x="49" y="18" width="22" height="22" rx="4" opacity=".5"/>
+      <rect x="80" y="18" width="22" height="22" rx="4" opacity=".7"/>
+      <rect x="18" y="49" width="22" height="22" rx="4" opacity=".5"/>
+      <rect x="49" y="49" width="22" height="22" rx="4" opacity=".8"/>
+      <rect x="80" y="49" width="22" height="22" rx="4"/>
+      <rect x="18" y="80" width="22" height="22" rx="4" opacity=".9"/>
+      <rect x="49" y="80" width="22" height="22" rx="4"/>
+    </g>
+  </g>
+  <text x="48" y="188" fill="#eaf2ff" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="28" font-weight="700" letter-spacing="1">dynswap</text>
+  <text x="656" y="188" fill="#7f9bc2" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">pressure-adaptive swap</text>
+</svg>

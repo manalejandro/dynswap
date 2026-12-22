@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a problem with dynswap
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please remove secrets and personal paths from logs.
+  - type: input
+    id: version
+    attributes:
+      label: dynswap version
+      description: Output of `dynswap version`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: Kernel and distribution
+      description: Output of `uname -r` and the distribution release.
+    validations:
+      required: true
+  - type: input
+    id: filesystem
+    attributes:
+      label: Swap filesystem
+      description: Filesystem type of the configured `swap_dir`.
+      placeholder: ext4 / xfs / btrfs / f2fs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Paste `dynswap check`, `dynswap status --json`, `dynswap plan --json`
+        and relevant `journalctl -u dynswap` / `dmesg` lines.
+      render: text
+  - type: checkboxes
+    id: context
+    attributes:
+      label: Environment
+      options:
+        - label: zram is active
+        - label: zswap is active
+        - label: a static swap partition or file is active
+        - label: hibernation is configured
+        - label: running inside a container or VM
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the memory pressure pattern if it matters.
+      render: text
